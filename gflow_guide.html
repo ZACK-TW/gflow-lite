@@ -1,0 +1,423 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Google Flow 輕量深色獨立視窗｜安裝與防 GPU 飆高指南</title>
+  <style>
+    :root {
+      --bg-main: #121212;
+      --bg-card: #1E1E1E;
+      --bg-code: #161618;
+      --border: rgba(255, 255, 255, 0.1);
+      --text-primary: #F5F5F7;
+      --text-secondary: #98989D;
+      --accent: #0A84FF;
+      --accent-hover: #409CFF;
+      --success: #30D158;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", "Microsoft JhengHei", sans-serif;
+      background-color: var(--bg-main);
+      color: var(--text-primary);
+      line-height: 1.65;
+      padding: 40px 20px 80px;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .container {
+      max-width: 760px;
+      margin: 0 auto;
+    }
+
+    header {
+      margin-bottom: 36px;
+      padding-bottom: 24px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .badge {
+      display: inline-block;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--accent);
+      background: rgba(10, 132, 255, 0.14);
+      padding: 4px 10px;
+      border-radius: 999px;
+      margin-bottom: 12px;
+    }
+
+    h1 {
+      font-size: 28px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      margin-bottom: 10px;
+    }
+
+    .subtitle {
+      color: var(--text-secondary);
+      font-size: 15px;
+    }
+
+    .card {
+      background-color: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 24px;
+      margin-bottom: 20px;
+    }
+
+    .step-title {
+      font-size: 17px;
+      font-weight: 600;
+      margin-bottom: 10px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .step-num {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      background: var(--accent);
+      color: #fff;
+      font-size: 13px;
+      font-weight: 700;
+      flex-shrink: 0;
+    }
+
+    p {
+      color: var(--text-secondary);
+      font-size: 14.5px;
+      margin-bottom: 12px;
+    }
+
+    p:last-child {
+      margin-bottom: 0;
+    }
+
+    .cmd-box {
+      background: var(--bg-code);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 12px 14px;
+      font-family: "Consolas", "SF Mono", monospace;
+      font-size: 13.5px;
+      color: #E5E5EA;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin: 12px 0;
+    }
+
+    .btn-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-top: 16px;
+    }
+
+    button {
+      cursor: pointer;
+      border: none;
+      border-radius: 8px;
+      font-family: inherit;
+      font-size: 14px;
+      font-weight: 600;
+      padding: 10px 18px;
+      transition: background-color 0.15s ease, transform 0.1s ease;
+    }
+
+    button:active {
+      transform: scale(0.98);
+    }
+
+    .btn-primary {
+      background-color: var(--accent);
+      color: #fff;
+    }
+
+    .btn-primary:hover {
+      background-color: var(--accent-hover);
+    }
+
+    .btn-secondary {
+      background-color: rgba(255, 255, 255, 0.1);
+      color: var(--text-primary);
+    }
+
+    .btn-secondary:hover {
+      background-color: rgba(255, 255, 255, 0.16);
+    }
+
+    .btn-mini {
+      padding: 5px 10px;
+      font-size: 12px;
+      background-color: rgba(255, 255, 255, 0.1);
+      color: var(--text-primary);
+    }
+
+    .btn-mini:hover {
+      background-color: rgba(255, 255, 255, 0.2);
+    }
+
+    details {
+      margin-top: 16px;
+      border-top: 1px solid var(--border);
+      padding-top: 14px;
+    }
+
+    summary {
+      cursor: pointer;
+      font-size: 13.5px;
+      color: var(--text-secondary);
+      user-select: none;
+    }
+
+    summary:hover {
+      color: var(--text-primary);
+    }
+
+    pre {
+      background: var(--bg-code);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 14px;
+      margin-top: 12px;
+      overflow-x: auto;
+      font-family: "Consolas", "SF Mono", monospace;
+      font-size: 12.5px;
+      color: #D1D1D6;
+      line-height: 1.5;
+    }
+
+    .note-list {
+      list-style: none;
+      font-size: 14px;
+      color: var(--text-secondary);
+    }
+
+    .note-list li {
+      margin-bottom: 8px;
+      padding-left: 16px;
+      position: relative;
+    }
+
+    .note-list li::before {
+      content: "•";
+      position: absolute;
+      left: 0;
+      color: var(--accent);
+    }
+
+    code.inline {
+      background: rgba(255, 255, 255, 0.08);
+      padding: 2px 6px;
+      border-radius: 4px;
+      font-family: "Consolas", monospace;
+      font-size: 13px;
+      color: var(--text-primary);
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <span class="badge">Windows 10 / 11 專用</span>
+      <h1>Google Flow 輕量深色獨立視窗</h1>
+      <p class="subtitle">借用系統內建 WebView2 獨立開啟 Google Flow，並精準隱藏 <code class="inline">&lt;flow-soupy-overlay&gt;</code> 生成動效，保留百分比進度、避免本地 GPU 無意義飆高。</p>
+    </header>
+
+    <!-- Step 1 -->
+    <section class="card">
+      <div class="step-title">
+        <span class="step-num">1</span>
+        安裝執行套件（只需做一次）
+      </div>
+      <p>確認電腦已安裝 Python 3，接著打開「命令提示字元（CMD）」或「PowerShell」，貼上以下指令並按 Enter：</p>
+      <div class="cmd-box">
+        <span id="pip-cmd">pip install pywebview</span>
+        <button class="btn-mini" onclick="copyText('pip-cmd', this)">複製指令</button>
+      </div>
+    </section>
+
+    <!-- Step 2 -->
+    <section class="card">
+      <div class="step-title">
+        <span class="step-num">2</span>
+        下載獨立視窗腳本（gflow_win10.pyw）
+      </div>
+      <p>點擊下方按鈕直接下載腳本。檔案副檔名為 <code class="inline">.pyw</code>，雙擊執行時不會跳出多餘的黑框視窗。</p>
+      <div class="btn-group">
+        <button class="btn-primary" onclick="downloadPyw()">一鍵下載 gflow_win10.pyw</button>
+        <button class="btn-secondary" onclick="copyCode(this)">複製完整程式碼</button>
+      </div>
+
+      <details>
+        <summary>展開檢視完整 Python 程式碼</summary>
+        <pre id="code-preview"></pre>
+      </details>
+    </section>
+
+    <!-- Step 3 -->
+    <section class="card">
+      <div class="step-title">
+        <span class="step-num">3</span>
+        雙擊啟動與使用說明
+      </div>
+      <ul class="note-list">
+        <li>直接雙擊 <code class="inline">gflow_win10.pyw</code> 即可開啟深色獨立視窗。</li>
+        <li>首次開啟請登入 Google 帳號，登入狀態會自動儲存在 <code class="inline">.gflow_app_profile</code> 資料夾，下次免重登。</li>
+        <li>生成時畫面會自動隱藏流動光暈特效，只保留乾淨底色與百分比數字，介面按鈕與下載功能皆維持正常。</li>
+        <li>若雙擊無反應，請確認系統已安裝微軟官方的 <code class="inline">Microsoft Edge WebView2 Runtime</code>。</li>
+      </ul>
+    </section>
+  </div>
+
+  <!-- 內嵌乾淨無跳脫風險的 Python 原始碼 -->
+  <script type="text/plain" id="pyw-source">import ctypes
+import os
+import webview
+
+
+def set_win10_dark_title_bar(window):
+    """相容新舊版本 Windows 10/11 的深色標題列設定"""
+    try:
+        hwnd = ctypes.windll.user32.FindWindowW(None, window.title)
+        if not hwnd:
+            return
+
+        dwmapi = ctypes.windll.dwmapi
+        value = ctypes.c_int(1)
+
+        result = dwmapi.DwmSetWindowAttribute(
+            hwnd, 20, ctypes.byref(value), ctypes.sizeof(value)
+        )
+        if result != 0:
+            dwmapi.DwmSetWindowAttribute(
+                hwnd, 19, ctypes.byref(value), ctypes.sizeof(value)
+            )
+    except Exception:
+        pass
+
+
+def on_page_loaded(window):
+    """強制注入並維持隱藏 flow-soupy-overlay 的規則，不影響其他介面"""
+    window.evaluate_js("""
+        // 1. 防止點擊連結跳轉外部瀏覽器
+        document.querySelectorAll('a[target="_blank"]').forEach(a => {
+            a.removeAttribute('target');
+        });
+
+        // 2. 注入高優先權樣式並定期檢查，避免單頁應用切換頁面時失效
+        if (!window.__soupyKillerInstalled) {
+            window.__soupyKillerInstalled = true;
+
+            const cssText = `
+                flow-soupy-overlay,
+                flow-soupy-overlay * {
+                    display: none !important;
+                    visibility: hidden !important;
+                    animation: none !important;
+                }
+                ::-webkit-scrollbar { width: 7px !important; height: 7px !important; }
+                ::-webkit-scrollbar-track { background: transparent !important; }
+                ::-webkit-scrollbar-thumb { background: rgba(255, 255, 255, 0.18) !important; border-radius: 999px !important; }
+                ::-webkit-scrollbar-thumb:hover { background: rgba(255, 255, 255, 0.35) !important; }
+            `;
+
+            const enforceHide = () => {
+                if (!document.getElementById('__kill_soupy_style') && document.head) {
+                    const style = document.createElement('style');
+                    style.id = '__kill_soupy_style';
+                    style.textContent = cssText;
+                    document.head.appendChild(style);
+                }
+
+                document.querySelectorAll('flow-soupy-overlay').forEach(el => {
+                    if (el.style.display !== 'none') {
+                        el.style.setProperty('display', 'none', 'important');
+                    }
+                });
+            };
+
+            enforceHide();
+            setInterval(enforceHide, 500);
+        }
+    """)
+
+
+if __name__ == "__main__":
+    storage_dir = os.path.join(os.path.expanduser("~"), ".gflow_app_profile")
+    os.makedirs(storage_dir, exist_ok=True)
+
+    webview.settings["OPEN_EXTERNAL_LINKS_IN_BROWSER"] = False
+    webview.settings["ALLOW_DOWNLOADS"] = True
+
+    window = webview.create_window(
+        title="Google Flow",
+        url="https://flow.google.com/",
+        width=1440,
+        height=900,
+        background_color="#121212",
+    )
+
+    window.events.shown += lambda: set_win10_dark_title_bar(window)
+    window.events.loaded += lambda: on_page_loaded(window)
+
+    webview.start(
+        gui="edgechromium",
+        private_mode=False,
+        storage_path=storage_dir,
+        user_agent=(
+            "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 "
+            "(KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36"
+        ),
+    )</script>
+
+  <script>
+    const pywCode = document.getElementById("pyw-source").textContent.trim();
+    document.getElementById("code-preview").textContent = pywCode;
+
+    function downloadPyw() {
+      const blob = new Blob([pywCode], { type: "text/plain;charset=utf-8" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "gflow_win10.pyw";
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    }
+
+    function copyText(elementId, btn) {
+      const text = document.getElementById(elementId).textContent;
+      navigator.clipboard.writeText(text).then(() => {
+        const original = btn.textContent;
+        btn.textContent = "已複製";
+        setTimeout(() => (btn.textContent = original), 1500);
+      });
+    }
+
+    function copyCode(btn) {
+      navigator.clipboard.writeText(pywCode).then(() => {
+        const original = btn.textContent;
+        btn.textContent = "已複製程式碼";
+        setTimeout(() => (btn.textContent = original), 1500);
+      });
+    }
+  </script>
+</body>
+</html>
